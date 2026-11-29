@@ -41,12 +41,16 @@ func (target SDUPDirigeraTarget) Initialize() (chan adapter.Update, error) {
 }
 
 func (target SDUPDirigeraTarget) sendInitialState(updates chan adapter.Update) error {
-	devices, err := target.getAllDevices()
+	devices, groups, err := target.getAllDevicesAndGroups()
 	if err != nil {
 		return err
 	}
+	// Devices go first so the device store can map every group member.
 	for _, d := range devices {
 		updates <- adapter.Update{Device: &d}
+	}
+	for _, g := range groups {
+		updates <- adapter.Update{Group: &g}
 	}
 	return nil
 }

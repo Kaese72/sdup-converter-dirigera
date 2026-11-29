@@ -35,25 +35,62 @@ const DeviceTypeOutlet = "outlet"
 // DeviceTypeBlinds is the Dirigera device type identifier for blinds
 const DeviceTypeBlinds = "blinds"
 
-func (target SDUPDirigeraTarget) getAllDevices() ([]ingestmodels.IngestDevice, error) {
+// getAllDevicesAndGroups returns every supported device, plus one group per
+// Dirigera room listing the supported devices in it.
+//
+// Room groups carry no capabilities: Dirigera has no endpoint for controlling
+// a room, and group membership is informational only, never a way to fan a
+// trigger out to member devices. Only devices that are ingested are listed as
+// members, so unsupported devices (remotes, sensors, ...) in a room don't make
+// the device store answer 424. Rooms without supported devices are skipped.
+func (target SDUPDirigeraTarget) getAllDevicesAndGroups() ([]ingestmodels.IngestDevice, []ingestmodels.IngestGroup, error) {
 	allDevices, err := target.client.GetDevices()
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	var specs []ingestmodels.IngestDevice
+	groups := []ingestmodels.IngestGroup{}
+	groupIndex := map[string]int{}
 	for _, d := range allDevices {
+		var spec ingestmodels.IngestDevice
 		switch {
 		case strings.EqualFold(d.Type, DeviceTypeLightbulb):
-			specs = append(specs, createLightbulbDevice(d))
+			spec = createLightbulbDevice(d)
 		case strings.EqualFold(d.Type, DeviceTypeOutlet):
-			specs = append(specs, createOutletDevice(d))
+			spec = createOutletDevice(d)
 		case strings.EqualFold(d.Type, DeviceTypeBlinds):
-			specs = append(specs, createBlindsDevice(d))
+			spec = createBlindsDevice(d)
 		default:
 			log.Info("Ignoring device with unrecognized type", map[string]interface{}{"type": d.Type, "id": d.ID})
+			continue
 		}
+		specs = append(specs, spec)
+
+		if d.Room == nil || strings.TrimSpace(d.Room.ID) == "" {
+			continue
+		}
+		i, ok := groupIndex[d.Room.ID]
+		if !ok {
+			i = len(groups)
+			groupIndex[d.Room.ID] = i
+			groups = append(groups, createRoomGroup(*d.Room))
+		}
+		groups[i].DeviceBridgeIdentifiers = append(groups[i].DeviceBridgeIdentifiers, spec.BridgeIdentifier)
 	}
-	return specs, nil
+	return specs, groups, nil
+}
+
+func createRoomGroup(room dirigeraclient.Room) ingestmodels.IngestGroup {
+	name := room.Name
+	if strings.TrimSpace(name) == "" {
+		name = "Room"
+	}
+	return ingestmodels.IngestGroup{
+		BridgeIdentifier:        room.ID,
+		Name:                    name,
+		Capabilities:            []ingestmodels.IngestGroupCapability{},
+		DeviceBridgeIdentifiers: []string{},
+	}
 }
 
 func createLightbulbDevice(d dirigeraclient.Device) ingestmodels.IngestDevice {
