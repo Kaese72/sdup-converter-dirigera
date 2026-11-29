@@ -12,7 +12,23 @@ env:
   API_IMAGE_NAME: ${{ github.repository }}
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          # Go version: keep in sync with the `go` directive in go.mod and the
+          # golang builder image in Dockerfile. Bumping device-store can raise
+          # the go directive (v0.0.70 requires 1.26).
+          go-version: "1.26"
+      - name: Test with Go
+        run: go test ./...
+
   build-and-push-image:
+    needs: test
     runs-on: ubuntu-latest
     permissions:
       contents: read
