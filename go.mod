@@ -10,7 +10,7 @@ require (
 	// bump it here and in the other sdup-converter-* adapters. Bumping can
 	// raise the go directive above (see device-store's go.mod).
 	github.com/Kaese72/device-store v0.0.70
-	github.com/Kaese72/huemie-lib v0.0.11
+	github.com/Kaese72/huemie-lib v0.0.12
 	github.com/Kaese72/sdup-lib v0.0.23
 	github.com/gorilla/websocket v1.5.3
 	github.com/mitchellh/mapstructure v1.5.0
