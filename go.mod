@@ -9,9 +9,9 @@ require (
 	// pushes. After changing them in device-store: tag a release there, then
 	// bump it here and in the other sdup-converter-* adapters. Bumping can
 	// raise the go directive above (see device-store's go.mod).
-	github.com/Kaese72/device-store v0.0.70
-	github.com/Kaese72/huemie-lib v0.0.12
-	github.com/Kaese72/sdup-lib v0.0.23
+	github.com/Kaese72/device-store v0.0.71
+	github.com/Kaese72/huemie-lib v0.0.14
+	github.com/Kaese72/sdup-lib v0.0.24
 	github.com/gorilla/websocket v1.5.3
 	github.com/mitchellh/mapstructure v1.5.0
 	github.com/spf13/viper v1.21.0
@@ -24,7 +24,6 @@ require (
 	github.com/gorilla/mux v1.8.1 // indirect
 	github.com/pelletier/go-toml/v2 v2.2.4 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
-	github.com/rogpeppe/go-internal v1.14.1 // indirect
 	github.com/sagikazarmark/locafero v0.11.0 // indirect
 	github.com/sourcegraph/conc v0.3.1-0.20240121214520-5f936abd7ae8 // indirect
 	github.com/spf13/afero v1.15.0 // indirect
